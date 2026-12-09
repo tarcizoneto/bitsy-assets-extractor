@@ -2,6 +2,7 @@ from PIL import Image
 import numpy as np
 from pathlib import Path
 import copy
+import os
 
 def loadHtml(html):
     with open(html, 'r', encoding="utf-8") as htmlR:
@@ -46,7 +47,11 @@ def readContent(data):
                                 currentIndent['name'] = lineAttributes[-1]
                     else:
                         try:
-                            lineOfPixels = list(int(value) for value in line.split(','))
+                            lineOfPixels = []
+                            for value in line.split(','):
+                                if len(value) > 2: # for some reason, bitsy sometimes doesnt erase the color in a correct way, and leaves parts of the number, so it stays like: 2747 (old 27, new 47)
+                                    value = value[0:2]
+                                lineOfPixels.append(int(value))
                         except:
                             pass
                         currentIndent['pixels'].append(lineOfPixels)
@@ -65,9 +70,13 @@ def readContent(data):
                 case 'ROOM':
                     readingRightNow = 'room'
                     pass
-                case "TIL" | "SPR" :
+                case "TIL" | "SPR" | "ITM" :
                     currentIndex = lineArguments[-1]
+                    print(f"Found image \"{currentIndex}\"")
                     readingRightNow = 'tile'
+                    while currentIndex in parsedData['tiles']:
+                        currentIndex += '_1'
+                        print("Duplicate found! Renaming to {}")
                     parsedData['tiles'][currentIndex] = {'name': currentIndex, 'pixels': []}
                     currentIndent = parsedData['tiles'][currentIndex]
 
@@ -92,8 +101,12 @@ def exportImagefromBitsyPixels(pixels, pallete, name):
     array = np.array(localPixels, dtype=np.uint8)
 
     image = Image.fromarray(array)
-    
+
+    while os.path.isfile(f'output/images/{name}.png'):
+        name += '_1'
+        print("File already exists!")
     image.save(f'output/images/{name}.png')
+    
 
 def batchExportImages(data:dict):
 

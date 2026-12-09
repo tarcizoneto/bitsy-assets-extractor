@@ -16,7 +16,7 @@ pixels = [
 
 
 def main():
-    data = bitsyReader.readContent(bitsyReader.loadHtml('emily.html'))
+    data = bitsyReader.readContent(bitsyReader.loadHtml(input('html: ')))
     bitsyReader.batchExportImages(data)
 
 if __name__ == '__main__':
