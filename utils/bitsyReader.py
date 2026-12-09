@@ -94,18 +94,40 @@ def exportImagefromBitsyPixels(pixels, pallete, name):
     for lineOfPixels in range(len(pixels)):
         for idxPixel in range(len(pixels[lineOfPixels])):
             # print(f"Rearraging color no.{pixels[lineOfPixels][idxPixel]-1} to export {name}")
-            localPixels[lineOfPixels][idxPixel] = pallete[pixels[lineOfPixels][idxPixel]]
+            if pixels[lineOfPixels][idxPixel] < len(pallete):
+                localPixels[lineOfPixels][idxPixel] = pallete[pixels[lineOfPixels][idxPixel]]
+            else:
+                localPixels[lineOfPixels][idxPixel] = pallete[0]
             
             
+
+    fixedLineLength = len(localPixels[0])
+    for lineOfPixels in localPixels:
+
+        if len(lineOfPixels) == 0:
+            localPixels.pop(localPixels.index(lineOfPixels))
+            continue
+        while len(lineOfPixels) != fixedLineLength:
+            print(lineOfPixels)
+            if len(lineOfPixels) < fixedLineLength:
+                lineOfPixels.append(lineOfPixels[0])
+            elif len(lineOfPixels) > fixedLineLength:
+                lineOfPixels.pop(-1)
 
     array = np.array(localPixels, dtype=np.uint8)
 
+
     image = Image.fromarray(array)
 
+    if '/.png' in f'/{name}.png':
+        name = 'untitled'
     while os.path.isfile(f'output/images/{name}.png'):
         name += '_1'
         print("File already exists!")
+
+    print()
     image.save(f'output/images/{name}.png')
+    
     
 
 def batchExportImages(data:dict):
